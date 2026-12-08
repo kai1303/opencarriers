@@ -86,6 +86,9 @@
       "path": "./packages/ninja-van"
     },
     {
+      "path": "./packages/ghn"
+    },
+    {
       "path": "./packages/colissimo"
     },
     {

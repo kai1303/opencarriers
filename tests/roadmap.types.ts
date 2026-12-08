@@ -32,3 +32,11 @@ async function checkQuote(){
  typed.selectRate(result,{strategy:rates=>rates.find(x=>x.provider==='quoted'&&x.rate.quoteId==='q123')});
 }
 void checkQuote;
+
+const ghn = createShipmentProvider({ provider: 'ghn', config: { token: 'test', shopId: 1 } });
+const ghnVersion = ghn.version('shipping-v2');
+ghnVersion.getShipmentByReference('test-42');
+// @ts-expect-error GHN exposes only its documented shipping profile
+ghn.version('v1');
+// @ts-expect-error GHN requires a numeric shop ID
+createShipmentProvider({ provider: 'ghn', config: { token: 'test', shopId: '1' } });

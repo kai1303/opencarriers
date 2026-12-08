@@ -98,6 +98,10 @@
       "types": "./dist/postnl.d.ts",
       "import": "./dist/postnl.js"
     },
+    "./ghn": {
+      "types": "./dist/ghn.d.ts",
+      "import": "./dist/ghn.js"
+    },
     "./ninja-van": {
       "types": "./dist/ninja-van.d.ts",
       "import": "./dist/ninja-van.js"
@@ -143,6 +147,7 @@
     "@opencarriers/canada-post": "0.1.0",
     "@opencarriers/royal-mail": "0.1.0",
     "@opencarriers/postnl": "0.1.0",
+    "@opencarriers/ghn": "0.1.0",
     "@opencarriers/ninja-van": "0.1.0",
     "@opencarriers/colissimo": "0.1.0",
     "@opencarriers/jt-express-id": "0.1.0",

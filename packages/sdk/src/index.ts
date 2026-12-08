@@ -1,3 +1,5 @@
+import { createGHN } from '@opencarriers/ghn';
+export type { GHNConfig } from '@opencarriers/ghn';
 import {createEvri} from '@opencarriers/evri';
 export type {EvriConfig} from '@opencarriers/evri';
 import {createJTExpressID} from '@opencarriers/jt-express-id';
@@ -51,6 +53,7 @@ import { createParcelPoint } from '@opencarriers/parcelpoint';
 import type { ParcelPointConfig } from '@opencarriers/parcelpoint';
 
 export const providerConstructors = Object.freeze({
+  ghn: createGHN,
   'evri': createEvri,
   'jt-express-id': createJTExpressID,
   'colissimo': createColissimo,
