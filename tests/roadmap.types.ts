@@ -1,0 +1,34 @@
+import {OpenCarriers} from '@opencarriers/core';
+import {createShipmentProvider} from '@opencarriers/sdk';
+import type {Rate,Shipment} from '@opencarriers/core';
+const a={id:'a',name:'A',getRates:async (i:{postalCode:string}):Promise<Rate[]>=>[],createShipment:async (i:{orderId:string}):Promise<Shipment>=>({ref:{id:i.orderId,providerId:'a',apiFamily:'ship',apiVersion:'v1'},parcels:[]})};
+const b={id:'b',name:'B',getRates:async (i:{weight:number}):Promise<Rate[]>=>[]};
+const registry=new OpenCarriers().register('local',a).register('other',b);
+registry.compareRates([{provider:'local',request:{postalCode:'3000'}},{provider:'other',request:{weight:1}}]);
+// @ts-expect-error carrier-specific rate input must match alias
+registry.compareRates([{provider:'local',request:{weight:1}}]);
+// @ts-expect-error alias not registered
+registry.compareRates([{provider:'unknown',request:{weight:1}}]);
+registry.createShipmentBatch([{provider:'local',id:'1',request:{orderId:'1'}}]);
+// @ts-expect-error read-only provider must not appear in booking jobs
+registry.createShipmentBatch([{provider:'other',id:'1',request:{orderId:'1'}}]);
+const usps=createShipmentProvider({provider:'usps',config:{credentials:{clientId:'x',clientSecret:'x'},accountId:'x'}});
+usps.trackShipment('12345678');
+// @ts-expect-error no native USPS booking yet
+usps.createShipment({});
+// @ts-expect-error unsupported carrier API version
+usps.version('v99');
+
+// Carrier-native rate data and alias discrimination survive comparison and selection.
+const typed = new OpenCarriers().register('quoted', {id:'q',name:'Q',getRates:async (_: {}) => [{providerId:'q',serviceId:'s',total:{amount:'1',currency:'AUD'},quoteId:'q123'}]}).register('other',b);
+async function checkQuote(){
+ const result=await typed.compareRates([{provider:'quoted',request:{}},{provider:'other',request:{weight:1}}]);
+ const selected=typed.selectRate(result,{strategy:'cheapest'});
+ if(selected?.provider==='quoted'){const quote:string=selected.rate.quoteId;void quote;}
+ if(selected?.provider==='other'){
+  // @ts-expect-error other provider does not promise booking tokens
+  selected.rate.quoteId;
+ }
+ typed.selectRate(result,{strategy:rates=>rates.find(x=>x.provider==='quoted'&&x.rate.quoteId==='q123')});
+}
+void checkQuote;

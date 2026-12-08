@@ -1,0 +1,50 @@
+const ts=require('typescript'); const fs=require('fs');const path=require('path');
+const file=path.resolve('tests/intellisense-probe.ts'); let source='';let version=0;
+const host={getScriptFileNames:()=>[file],getScriptVersion:()=>String(version),getScriptSnapshot:f=>f===file?ts.ScriptSnapshot.fromString(source):fs.existsSync(f)?ts.ScriptSnapshot.fromString(fs.readFileSync(f,'utf8')):undefined,getCurrentDirectory:()=>process.cwd(),getCompilationSettings:()=>({strict:true,target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.NodeNext,moduleResolution:ts.ModuleResolutionKind.NodeNext}),getDefaultLibFileName:o=>ts.getDefaultLibFilePath(o),fileExists:ts.sys.fileExists,readFile:ts.sys.readFile,readDirectory:ts.sys.readDirectory,directoryExists:ts.sys.directoryExists,getDirectories:ts.sys.getDirectories,realpath:ts.sys.realpath};
+const service=ts.createLanguageService(host);
+for(const [name,code,expect,exclude=[],entry='@opencarriers/sdk'] of [
+ ['provider IDs',`createShipmentProvider({provider: "|",config:{}})`,['seko','australia-post','parcelpoint','interparcel','border-express','dhl-express','fedex','ups','aramex-au','sherpa','couriersplease','dhl-paket','gls-de','dpd-de','hermes-de','deutsche-post','dhl-freight','usps','canada-post','royal-mail','postnl','ninja-van','colissimo','jt-express-id','evri']],
+ ['SEKO config',`createShipmentProvider({provider: "seko",config:{ | }})`,['accessKey','accountId','currency','version'],['credentials']],
+ ['AusPost config',`createShipmentProvider({provider: "australia-post",config:{ | }})`,['credentials','version'],['accessKey']],
+ ['SEKO version',`createShipmentProvider({provider: "seko",config:{version:"|"}})`,['omniparcel']],
+ ['facade',`const p=createShipmentProvider({provider:"seko",config:{accessKey:"x",accountId:"x",currency:"AUD"}}); p.|`,['createShipment','getRates','trackShipment'],['createLabels']],
+ ['Interparcel config',`createShipmentProvider({provider: "interparcel",config:{ | }})`,['apiKey','accountId','version'],['credentials']],
+ ['Interparcel versions',`createShipmentProvider({provider: "interparcel",config:{version:"|"}})`,['orders-v1','orders-v2'],['omniparcel']],
+ ['Border Express facade',`const p=createShipmentProvider({provider:"border-express",config:{credentials:{clientId:"x",clientSecret:"x"},accountId:"x",environment:"test"}});p.|`,['trackShipment','getProofOfDelivery','createShipment'],[]],
+ ['DHL version',`createShipmentProvider({provider:"dhl-express",config:{version:"|"}})`,['mydhl'],['rest-v1']],
+ ['FedEx config',`createShipmentProvider({provider:"fedex",config:{ | }})`,['credentials','trackingCredentials','version'],['accessKey']],
+ ['UPS facade',`const p=createShipmentProvider({provider:"ups",config:{credentials:{clientId:"x",clientSecret:"x",accountNumber:"x"}}});p.|`,['getRates','trackShipment','createShipment','cancelShipment','getLabel'],['createLabels']],
+ ['ParcelPoint profiles',`const p=createShipmentProvider({provider:"parcelpoint",config:{accountId:"x",environment:"test",versions:{legacy:{},modern:{}},defaultVersion:"legacy"}});p.version("|")`,['legacy','modern']]
+ ,['selective provider',`createShipmentProvider({provider: "|",config:{}})`,['seko'],['fedex','ups'],'@opencarriers/sdk/seko']
+ ,['selective config',`createShipmentProvider({provider: "seko",config:{ | }})`,['accessKey','accountId','currency','version'],['credentials'],'@opencarriers/sdk/seko']
+ ,['selective version',`createShipmentProvider({provider: "interparcel",config:{version:"|"}})`,['orders-v1','orders-v2'],['omniparcel'],'@opencarriers/sdk/interparcel']
+ ,['lazy provider IDs',`createShipmentProvider({provider: "|",config:{}})`,['seko','fedex','ups','australia-post','parcelpoint','interparcel','border-express','dhl-express','aramex-au','sherpa','couriersplease','dhl-paket','gls-de','dpd-de','hermes-de','deutsche-post','dhl-freight','usps','canada-post','royal-mail','postnl','ninja-van','colissimo','jt-express-id','evri'],[],'@opencarriers/sdk/lazy']
+ ,['lazy facade',`const p=await createShipmentProvider({provider:"fedex",config:{credentials:{clientId:"x",clientSecret:"x",accountNumber:"x"}}}); p.|`,['getRates','trackShipment','trackShipments','createShipment','cancelShipment'],['createLabels'],'@opencarriers/sdk/lazy']
+ ,['FedEx label options',`const p=createShipmentProvider({provider:'fedex',config:{credentials:{clientId:'x',clientSecret:'x',accountNumber:'x'}}});p.createShipment({labelFormat:'|'})`,['pdf','png','zpl'],['gif']]
+ ,['UPS label options',`const p=createShipmentProvider({provider:'ups',config:{credentials:{clientId:'x',clientSecret:'x',accountNumber:'x'}}});p.createShipment({labelFormat:'|'})`,['gif','png','zpl'],['pdf']]
+ ,['DHL customs fields',`const p=createShipmentProvider({provider:'dhl-express',config:{credentials:{apiKey:'x',apiSecret:'x',accountNumber:'x'}}});p.createShipment({isCustomsDeclarable:true,customs:{ | }})`,['declaredValue','incoterm','invoice','commodities']]
+ ,['selective ParcelPoint profiles',`const p=createShipmentProvider({provider:"parcelpoint",config:{accountId:"x",environment:"test",versions:{legacy:{},modern:{}},defaultVersion:"legacy"}});p.version("|")`,['legacy','modern'],['v99'],'@opencarriers/sdk/parcelpoint']
+ ,['Aramex config',`createShipmentProvider({provider:"aramex-au",config:{ | }})`,['credentials','accountId','version'],['accessKey']]
+ ,['Sherpa config',`createShipmentProvider({provider:"sherpa",config:{ | }})`,['credentials','accessToken','accountId','environment']]
+ ,['Sherpa version',`createShipmentProvider({provider:"sherpa",config:{version:"|"}})`,['v1'],['v99']]
+ ,['CouriersPlease profiles',`const p=createShipmentProvider({provider:"couriersplease",config:{accountId:"x",environment:"test",versions:{legacy:{},modern:{}},defaultVersion:"legacy"}});p.version("|")`,['legacy','modern'],['v99'],'@opencarriers/sdk/couriersplease']
+ ,['AusPost network',`createShipmentProvider({provider:"australia-post",config:{network:"|"}})`,['startrack','australia-post']]
+ ,['DHL Paket version',`createShipmentProvider({provider:'dhl-paket',config:{version:'|'}})`,['shipping-v2'],['mydhl']]
+ ,['GLS version',`createShipmentProvider({provider:'gls-de',config:{version:'|'}})`,['shipit-5.2.5'],['v99']]
+ ,['GLS facade',`const p=createShipmentProvider({provider:'gls-de',config:{accountId:'a',contactId:'c',environment:'test',baseUrl:'https://example.test',credentials:{username:'x',password:'x'}}});p.|`,['createShipment','getProofOfDelivery','trackShipment'],['getRates'],'@opencarriers/sdk/gls-de']
+ ,['Hermes version',`createShipmentProvider({provider:'hermes-de',config:{version:'|'}})`,['psf-v3'],['cloud-soap-v1']]
+ ,['Hermes facade',`const p=createShipmentProvider({provider:'hermes-de',config:{apiKey:'x',accountId:'a',environment:'production'}});p.|`,['findServicePoints','getServicePoint'],['createShipment','getRates'],'@opencarriers/sdk/hermes-de']
+ ,['DPD version',`createShipmentProvider({provider:'dpd-de',config:{version:'|'}})`,['cloud-soap-v1'],['psf-v3']]
+ ,['DHL Packstation kind',`const p=createShipmentProvider({provider:'dhl-paket',config:{credentials:{apiKey:'x',apiSecret:'x',username:'x',password:'x'},billingNumber:'11111111110101',accountId:'x'}});p.createShipment({deliveryPoint:{kind:'|'}})`,['locker','post_office']]
+ ,['DPD tracking facade',`const p=createShipmentProvider({provider:'dpd-de',config:{credentials:{partnerName:'x',partnerToken:'x',cloudUserId:1,userToken:'x'},accountId:'x',environment:'test'}});p.|`,['createShipment','trackShipment','findServicePoints'],['getRates'],'@opencarriers/sdk/dpd-de']
+ ,['DHL separate API config',`createShipmentProvider({provider:'dhl-paket',config:{ | }})`,['credentials','returns','locations','tracking']]
+ ,['Deutsche Post facade',`const p=createShipmentProvider({provider:'deutsche-post',config:{apiKey:'x',accountId:'x',environment:'production'}});p.|`,['getProducts'],['createShipment'],'@opencarriers/sdk/deutsche-post']
+ ,['UPS recovery formats',`const p=createShipmentProvider({provider:'ups',config:{credentials:{clientId:'x',clientSecret:'x',accountNumber:'x'}}});p.getLabel({} as never,'1Z','|')`,['gif','zpl'],['pdf','png'],'@opencarriers/sdk/ups']
+ ,['FedEx cancel reference',`const p=createShipmentProvider({provider:'fedex',config:{credentials:{clientId:'x',clientSecret:'x',accountNumber:'x'}}});p.cancelShipment({ | })`,['id','providerId','apiVersion','packageCount','senderCountryCode'],[],'@opencarriers/sdk/fedex']
+ ,['DHL Freight facade',`const p=createShipmentProvider({provider:'dhl-freight',config:{apiKey:'x',accountId:'x',environment:'production'}});p.|`,['trackShipment','version'],['createShipment','getRates'],'@opencarriers/sdk/dhl-freight']
+ ,['USPS version',`createShipmentProvider({provider:'usps',config:{version:'|'}})`,['tracking-v3r2'],['v99']]
+ ,['Ninja Van country',`createShipmentProvider({provider:'ninja-van',config:{country:'|'}})`,['SG','VN','AU'].filter(x=>x!=='AU'),['AU']]
+ ,['PostNL facade',`const p=createShipmentProvider({provider:'postnl',config:{apiKey:'x',accountId:'x'}});p.|`,['getTrackingDetails','trackShipment','version'],['createShipment'],'@opencarriers/sdk/postnl']
+ ,['DHL Express proof of delivery',`const p=createShipmentProvider({provider:'dhl-express',config:{credentials:{apiKey:'x',apiSecret:'x',accountNumber:'x'}}});p.|`,['getProofOfDeliveryDetails','createShipment','getRates'],['cancelShipment'],'@opencarriers/sdk/dhl-express']
+ ,['Evri profiles',`const p=createShipmentProvider({provider:'evri',config:{accountId:'x',environment:'test',versions:{legacy:{},modern:{}},defaultVersion:'legacy'}});p.version('|')`,['legacy','modern'],['v99'],'@opencarriers/sdk/evri']
+]) { const raw=`import {createShipmentProvider} from '${entry}';\n${code}`; const pos=raw.indexOf('|');source=raw.replace('|','');version++;const entries=service.getCompletionsAtPosition(file,pos,{})?.entries.map(x=>x.name)||[]; console.log(name,expect.map(x=>[x,entries.includes(x)]), 'excluded:',exclude.map(x=>[x,!entries.includes(x)]));if(expect.some(x=>!entries.includes(x))||exclude.some(x=>entries.includes(x)))process.exitCode=1;}

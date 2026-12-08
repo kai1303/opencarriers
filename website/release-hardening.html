@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>release hardening · OpenCarriers</title><style>body{margin:0;background:#fafafa;color:#18181b;font:16px/1.65 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:36px 24px}header{border-bottom:1px solid #ddd;padding:18px 24px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}header img{width:220px;max-width:100%}nav{display:flex;gap:16px;flex-wrap:wrap}a{color:inherit;text-decoration:underline;text-underline-offset:3px}h1{font-size:clamp(32px,5vw,54px);line-height:1.15;letter-spacing:-.04em}h2{margin-top:32px}.table{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid #ddd;padding:12px 10px;text-align:left;vertical-align:top}th{background:#eee}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #ddd;padding:24px;border-radius:8px}footer{margin-top:40px;color:#666} @media(prefers-color-scheme:dark){body{background:#18181b;color:#fafafa}th,pre{background:#27272a}td,th,header,pre{border-color:#444}}</style><header><a href="index.html"><picture><source media="(prefers-color-scheme:dark)" srcset="logo-dark.svg"><img alt="OpenCarriers" src="logo-light.svg"></picture></a><nav><a href="orchestration.html">orchestration</a><a href="global-next.html">global next</a><a href="release.html">release</a><a href="shipment-lifecycle.html">shipment lifecycle</a><a href="tree-shaking.html">tree shaking</a><a href="provider-development.html">provider development</a><a href="release-hardening.html">release hardening</a></nav></header><main><h1>release hardening</h1><pre># Release hardening
+
+## Implemented
+
+- `compareRates` and `selectRate` retain provider-specific rate types discriminated by registered alias. Rates from mismatched carrier IDs are rejected.
+- HTTP 408 after a dispatched mutation is an uncertain outcome, like transport or 5xx errors. Reconcile before retrying. Unexpected response normalization failures retain available shipment IDs.
+- MyDHL rates normalize explicit estimated local delivery dates to calendar-day differences. They are estimates, not promises; missing or invalid dates are omitted. MyDHL `getProofOfDeliveryDetails` exposes a native read-only response. Full normalized proof-of-delivery retrieval and booking lifecycle are not certified.
+- PostNL tracking validates the matching barcode and maps documented current/complete status codes, preserving native events. Coarse status codes are not a guarantee that the recipient physically has a parcel; detailed contemporaneous locker scans refine the status where available.
+- `npm run release:audit` runs offline npm pack dry runs for every public workspace, verifies entry points, license/README, internal dependency order and packaged cache/secret-file exclusions. No publish, registry calls or carrier calls. It exits nonzero if any package is blocked. A pass does not certify publication readiness.
+
+## Open gates
+
+| Item | Required to finish |
+| --- | --- |
+| Border Express | Authorized create response and price schemas, fixtures and test account. Existing injected decoder retained. |
+| ParcelPoint, CouriersPlease, Evri | Native partner API contracts, credentials and consent; gateway integrations remain explicit. |
+| DHL Express | Approved remaining mutation schemas (pickup, document upload etc.), operation-specific conditions, certification. Do not conflate cancelling a pickup with cancelling a shipment. |
+| Royal Mail, USPS, Canada Post, Colissimo, J&amp;T, Hermes and other partial carriers | Native booking/label contracts and credentialed fixtures; no guessed methods. |
+| Deutsche Post / DHL Freight | Postage and freight purchase contracts, pricing/booking permissions. |
+| Estimates | Other carriers' documented dates or comparable calendar ranges; do not convert business-day counts without calendars. |
+| Release | Fresh npm install, React/Vite builds, esbuild and Rollup measurements, CI, package ownership, API licensing review and authorized publication. |
+| Live tests | Explicit credentials and sandbox access, read-only checks first; no shipment bookings automatically. |
+
+## Research references
+
+- https://developer.postnl.nl/integration-with-postnl/api-overview/send-and-track/shippingstatus-webservice/
+- https://apis.io/schemas/postnl/postnl-shippingstatus-response/ (supplementary response schema)
+- https://docs.p029.aws.cldsvc.net/ (PostNL status and event code reference)
+- https://developer.dhl.com/api-reference/mydhl-api-dhl-express (native API catalogue)
+- https://apis.io/apis/dhl/dhl-shipment-api/ (supplementary endpoint reference)
+- https://apidocumentation.borderexpress.com.au/ (public request contract; create success response not verified)
+- https://developer.royalmail.net/index.php/product/175625/api/76888 (tracking API catalogue)
+</pre><footer>Experimental SDK · Mock-tested only · MIT source license, carrier terms apply.</footer></main></html>

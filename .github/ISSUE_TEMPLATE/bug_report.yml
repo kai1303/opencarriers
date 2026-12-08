@@ -1,0 +1,26 @@
+name: Bug report
+description: Report a reproducible SDK or editor problem
+body:
+  - type: input
+    id: package
+    attributes:
+      label: Package and version
+    validations:
+      required: true
+  - type: input
+    id: profile
+    attributes:
+      label: Carrier API profile and environment (if applicable)
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Use synthetic data only. Do not include credentials or customer information.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected versus actual behavior
+    validations:
+      required: true

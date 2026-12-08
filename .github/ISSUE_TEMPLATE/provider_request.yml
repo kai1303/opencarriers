@@ -1,0 +1,20 @@
+name: Carrier integration request
+description: Request or propose a carrier integration
+body:
+  - type: input
+    id: carrier
+    attributes:
+      label: Carrier and country
+    validations:
+      required: true
+  - type: textarea
+    id: documentation
+    attributes:
+      label: Official public documentation and API versions
+      description: Do not attach restricted specifications without permission.
+  - type: textarea
+    id: operations
+    attributes:
+      label: Required operations and use cases
+    validations:
+      required: true

@@ -1,0 +1,152 @@
+{
+  "name": "@opencarriers/sdk",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./australia-post": {
+      "types": "./dist/australia-post.d.ts",
+      "import": "./dist/australia-post.js"
+    },
+    "./seko": {
+      "types": "./dist/seko.d.ts",
+      "import": "./dist/seko.js"
+    },
+    "./parcelpoint": {
+      "types": "./dist/parcelpoint.d.ts",
+      "import": "./dist/parcelpoint.js"
+    },
+    "./interparcel": {
+      "types": "./dist/interparcel.d.ts",
+      "import": "./dist/interparcel.js"
+    },
+    "./border-express": {
+      "types": "./dist/border-express.d.ts",
+      "import": "./dist/border-express.js"
+    },
+    "./dhl-express": {
+      "types": "./dist/dhl-express.d.ts",
+      "import": "./dist/dhl-express.js"
+    },
+    "./fedex": {
+      "types": "./dist/fedex.d.ts",
+      "import": "./dist/fedex.js"
+    },
+    "./ups": {
+      "types": "./dist/ups.d.ts",
+      "import": "./dist/ups.js"
+    },
+    "./lazy": {
+      "types": "./dist/lazy.d.ts",
+      "import": "./dist/lazy.js"
+    },
+    "./aramex-au": {
+      "types": "./dist/aramex-au.d.ts",
+      "import": "./dist/aramex-au.js"
+    },
+    "./sherpa": {
+      "types": "./dist/sherpa.d.ts",
+      "import": "./dist/sherpa.js"
+    },
+    "./couriersplease": {
+      "types": "./dist/couriersplease.d.ts",
+      "import": "./dist/couriersplease.js"
+    },
+    "./dhl-paket": {
+      "types": "./dist/dhl-paket.d.ts",
+      "import": "./dist/dhl-paket.js"
+    },
+    "./gls-de": {
+      "types": "./dist/gls-de.d.ts",
+      "import": "./dist/gls-de.js"
+    },
+    "./dpd-de": {
+      "types": "./dist/dpd-de.d.ts",
+      "import": "./dist/dpd-de.js"
+    },
+    "./hermes-de": {
+      "types": "./dist/hermes-de.d.ts",
+      "import": "./dist/hermes-de.js"
+    },
+    "./deutsche-post": {
+      "types": "./dist/deutsche-post.d.ts",
+      "import": "./dist/deutsche-post.js"
+    },
+    "./dhl-freight": {
+      "types": "./dist/dhl-freight.d.ts",
+      "import": "./dist/dhl-freight.js"
+    },
+    "./usps": {
+      "types": "./dist/usps.d.ts",
+      "import": "./dist/usps.js"
+    },
+    "./canada-post": {
+      "types": "./dist/canada-post.d.ts",
+      "import": "./dist/canada-post.js"
+    },
+    "./royal-mail": {
+      "types": "./dist/royal-mail.d.ts",
+      "import": "./dist/royal-mail.js"
+    },
+    "./postnl": {
+      "types": "./dist/postnl.d.ts",
+      "import": "./dist/postnl.js"
+    },
+    "./ninja-van": {
+      "types": "./dist/ninja-van.d.ts",
+      "import": "./dist/ninja-van.js"
+    },
+    "./colissimo": {
+      "types": "./dist/colissimo.d.ts",
+      "import": "./dist/colissimo.js"
+    },
+    "./jt-express-id": {
+      "types": "./dist/jt-express-id.d.ts",
+      "import": "./dist/jt-express-id.js"
+    },
+    "./evri": {
+      "types": "./dist/evri.d.ts",
+      "import": "./dist/evri.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "@opencarriers/core": "0.1.0",
+    "@opencarriers/australia-post": "0.1.0",
+    "@opencarriers/seko": "0.1.0",
+    "@opencarriers/parcelpoint": "0.1.0",
+    "@opencarriers/interparcel": "0.1.0",
+    "@opencarriers/border-express": "0.1.0",
+    "@opencarriers/dhl-express": "0.1.0",
+    "@opencarriers/fedex": "0.1.0",
+    "@opencarriers/ups": "0.1.0",
+    "@opencarriers/aramex-au": "0.1.0",
+    "@opencarriers/sherpa": "0.1.0",
+    "@opencarriers/couriersplease": "0.1.0",
+    "@opencarriers/dhl-paket": "0.1.0",
+    "@opencarriers/gls-de": "0.1.0",
+    "@opencarriers/dpd-de": "0.1.0",
+    "@opencarriers/hermes-de": "0.1.0",
+    "@opencarriers/deutsche-post": "0.1.0",
+    "@opencarriers/dhl-freight": "0.1.0",
+    "@opencarriers/usps": "0.1.0",
+    "@opencarriers/canada-post": "0.1.0",
+    "@opencarriers/royal-mail": "0.1.0",
+    "@opencarriers/postnl": "0.1.0",
+    "@opencarriers/ninja-van": "0.1.0",
+    "@opencarriers/colissimo": "0.1.0",
+    "@opencarriers/jt-express-id": "0.1.0",
+    "@opencarriers/evri": "0.1.0"
+  },
+  "sideEffects": false
+}

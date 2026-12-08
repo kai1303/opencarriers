@@ -1,0 +1,27 @@
+name: Independent package release plan
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Package directory (for example usps)
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - run: npm run test:bundles
+      - run: npm run build:docs
+      - run: npm run build:editor:react
+      - run: npm run release:audit
+      - run: npm run release:plan -- "$PACKAGE"
+        env:
+          PACKAGE: ${{ inputs.package }}

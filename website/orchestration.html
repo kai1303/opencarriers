@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>orchestration · OpenCarriers</title><style>body{margin:0;background:#fafafa;color:#18181b;font:16px/1.65 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:36px 24px}header{border-bottom:1px solid #ddd;padding:18px 24px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}header img{width:220px;max-width:100%}nav{display:flex;gap:16px;flex-wrap:wrap}a{color:inherit;text-decoration:underline;text-underline-offset:3px}h1{font-size:clamp(32px,5vw,54px);line-height:1.15;letter-spacing:-.04em}h2{margin-top:32px}.table{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid #ddd;padding:12px 10px;text-align:left;vertical-align:top}th{background:#eee}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #ddd;padding:24px;border-radius:8px}footer{margin-top:40px;color:#666} @media(prefers-color-scheme:dark){body{background:#18181b;color:#fafafa}th,pre{background:#27272a}td,th,header,pre{border-color:#444}}</style><header><a href="index.html"><picture><source media="(prefers-color-scheme:dark)" srcset="logo-dark.svg"><img alt="OpenCarriers" src="logo-light.svg"></picture></a><nav><a href="orchestration.html">orchestration</a><a href="global-next.html">global next</a><a href="release.html">release</a><a href="shipment-lifecycle.html">shipment lifecycle</a><a href="tree-shaking.html">tree shaking</a><a href="provider-development.html">provider development</a><a href="release-hardening.html">release hardening</a></nav></header><main><h1>orchestration</h1><pre># Multi-carrier orchestration
+
+`OpenCarriers` is an immutable typed registry. Register aliases for each provider/account/profile. `compareRates` accepts one job per alias with that provider's actual request type. It returns ordered successful quotes and per-provider failures. Choose a currency explicitly if quotes have different currencies. Prices are compared as exact nonnegative decimal strings; no FX conversion is performed.
+
+```ts
+const result = await registry.compareRates([
+  { provider: 'local', request: localRateRequest },
+  { provider: 'international', request: expressRateRequest },
+], { concurrency: 4 });
+const selected = registry.selectRate(result, { strategy: 'cheapest', currency: 'AUD' });
+```
+
+`fastest` compares the maximum, then minimum, estimated calendar days; quotes without estimates are excluded. The `Rate.estimatedDelivery` shape is optional, and existing adapters do not necessarily populate it. Do not treat an estimate as a guarantee. A custom strategy receives a read-only array and returns one of its original entries (or undefined). Provider-specific rate properties are preserved in the comparison and selection types. Narrow by the registered alias to access a booking token without a cast. Only compare quotes for equivalent shipments and compatible service terms.
+
+```ts
+const results = await registry.createShipmentBatch([
+  { id: 'order-001', provider: 'local', request: localShipmentRequest },
+  { id: 'order-002', provider: 'international', request: expressShipmentRequest },
+], { concurrency: 2 });
+```
+
+Batch jobs are explicit purchases/bookings. Unique IDs are checked per invocation, not persisted. Concurrency is limited to 1–32 (default 4), results retain input order, and one failure does not roll back another shipment. There is no automatic retry, fallback, durable idempotency or automatic cancellation. Reconcile uncertain results with the carrier before submitting again. Abort prevents queued dispatch; an in-flight cancellation may still leave a carrier-side shipment. Optional gateway methods need narrowing or an explicit wrapper before registration. Keep credentials on a server.
+</pre><footer>Experimental SDK · Mock-tested only · MIT source license, carrier terms apply.</footer></main></html>

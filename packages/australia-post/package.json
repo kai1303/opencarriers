@@ -1,0 +1,27 @@
+{
+  "name": "@opencarriers/australia-post",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./shipping/v1": {
+      "types": "./dist/shipping/v1/index.d.ts",
+      "import": "./dist/shipping/v1/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "@opencarriers/core": "0.1.0"
+  },
+  "sideEffects": false
+}

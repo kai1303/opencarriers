@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>global next · OpenCarriers</title><style>body{margin:0;background:#fafafa;color:#18181b;font:16px/1.65 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:36px 24px}header{border-bottom:1px solid #ddd;padding:18px 24px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}header img{width:220px;max-width:100%}nav{display:flex;gap:16px;flex-wrap:wrap}a{color:inherit;text-decoration:underline;text-underline-offset:3px}h1{font-size:clamp(32px,5vw,54px);line-height:1.15;letter-spacing:-.04em}h2{margin-top:32px}.table{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid #ddd;padding:12px 10px;text-align:left;vertical-align:top}th{background:#eee}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #ddd;padding:24px;border-radius:8px}footer{margin-top:40px;color:#666} @media(prefers-color-scheme:dark){body{background:#18181b;color:#fafafa}th,pre{background:#27272a}td,th,header,pre{border-color:#444}}</style><header><a href="index.html"><picture><source media="(prefers-color-scheme:dark)" srcset="logo-dark.svg"><img alt="OpenCarriers" src="logo-light.svg"></picture></a><nav><a href="orchestration.html">orchestration</a><a href="global-next.html">global next</a><a href="release.html">release</a><a href="shipment-lifecycle.html">shipment lifecycle</a><a href="tree-shaking.html">tree shaking</a><a href="provider-development.html">provider development</a><a href="release-hardening.html">release hardening</a></nav></header><main><h1>global next</h1><pre># Global provider expansion
+
+All examples use authorized credentials, mock fixtures and explicit API versions. No live calls or certification are implied.
+
+| Package | Profile | Current scope |
+|---|---|---|
+| `usps` | `tracking-v3r2` | OAuth; POST tracking; ZIP and mailing-date options |
+| `canada-post` | `tracking-rest-v2` | Legacy Basic/XML tracking summary and native details |
+| `royal-mail` | `tracking-v2` | IBM subscription credentials; native events only; explicit authorized sandbox URL |
+| `postnl` | `shipping-status-v2` | API key; normalized and native status |
+| `ninja-van` | `orders-v4.2` | Domestic single-parcel order, pending-pickup cancellation, PDF waybill |
+| `colissimo` | `suivi-v2` | La Poste tracking subscription, Colissimo holder only, limited status mapping |
+| `jt-express-id` | `dashboard-tracking` | Indonesia contract tracking URL, Basic authentication, native scan events; status unknown |
+| `evri` | User-defined | Injected authorized gateway; not a native Evri HTTP client |
+
+Use `@opencarriers/sdk/&lt;provider-id&gt;` for selective import, `@opencarriers/sdk/lazy` for deferred loading, or standalone carrier packages. Native details may contain private shipment data; do not log or expose them publicly. No unverified booking endpoints are exposed.
+
+Ninja Van: use Singapore for sandbox scenarios; production requires audited access. Persist and scope tokens and waybills; supply `tokenProvider` and `waybillStore` for durable caching. Wait for successful processing/appropriate webhook before requesting a waybill. The SDK does not implement the full integration audit, webhook, or logout workflow. This adapter does not auto-retry writes. Booking only supports a domestic single parcel, no pickup booking. Labels and cancellation require original scoped references.
+
+Aramex AU: separate optional `tracking: {apiKey,baseUrl}` uses Fastway v7, JSONRAW, with Australian country code 1. `trackShipment` preserves scan descriptions and codes but reports unknown normalized aggregate status; native details are available. Do not log the URL (it contains a query credential). Authorized test URL required in test mode.
+
+FedEx: single parcel and selected cross-border multi-piece master cancellation only. The service and destination must be present on a multi-piece reference. No US domestic multi-piece cancellation or package-specific deletion. DHL Express and Border Express remaining workflows are not completed; verify native schemas and authorized booking responses before implementation.
+
+See [research](../research/global-next.md) and [release readiness](release.md).
+
+PostNL now exposes `trackShipment()` as well as native `getTrackingDetails()`.
+</pre><footer>Experimental SDK · Mock-tested only · MIT source license, carrier terms apply.</footer></main></html>

@@ -1,0 +1,27 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:editor
+      - run: npm run build:editor:react
+      - run: npm run build:editor:react:demo
+      - run: npm run test:bundles
+      - run: npm run build:docs
+      - run: npm run release:audit
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bundle-report-node-${{ matrix.node }}
+          path: bundle-report.json

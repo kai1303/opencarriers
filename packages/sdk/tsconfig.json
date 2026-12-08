@@ -1,0 +1,91 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "tsBuildInfoFile": ".tsbuildinfo"
+  },
+  "include": [
+    "src/**/*.ts"
+  ],
+  "references": [
+    {
+      "path": "../core"
+    },
+    {
+      "path": "../australia-post"
+    },
+    {
+      "path": "../seko"
+    },
+    {
+      "path": "../parcelpoint"
+    },
+    {
+      "path": "../interparcel"
+    },
+    {
+      "path": "../border-express"
+    },
+    {
+      "path": "../dhl-express"
+    },
+    {
+      "path": "../fedex"
+    },
+    {
+      "path": "../ups"
+    },
+    {
+      "path": "../aramex-au"
+    },
+    {
+      "path": "../sherpa"
+    },
+    {
+      "path": "../couriersplease"
+    },
+    {
+      "path": "../dhl-paket"
+    },
+    {
+      "path": "../gls-de"
+    },
+    {
+      "path": "../dpd-de"
+    },
+    {
+      "path": "../hermes-de"
+    },
+    {
+      "path": "../deutsche-post"
+    },
+    {
+      "path": "../dhl-freight"
+    },
+    {
+      "path": "../usps"
+    },
+    {
+      "path": "../canada-post"
+    },
+    {
+      "path": "../royal-mail"
+    },
+    {
+      "path": "../postnl"
+    },
+    {
+      "path": "../ninja-van"
+    },
+    {
+      "path": "../colissimo"
+    },
+    {
+      "path": "../jt-express-id"
+    },
+    {
+      "path": "../evri"
+    }
+  ]
+}

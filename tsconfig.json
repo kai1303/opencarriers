@@ -1,0 +1,98 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./packages/core"
+    },
+    {
+      "path": "./packages/australia-post"
+    },
+    {
+      "path": "./packages/labels"
+    },
+    {
+      "path": "./packages/seko"
+    },
+    {
+      "path": "./packages/parcelpoint"
+    },
+    {
+      "path": "./packages/sdk"
+    },
+    {
+      "path": "./packages/interparcel"
+    },
+    {
+      "path": "./packages/border-express"
+    },
+    {
+      "path": "./packages/carrier-http"
+    },
+    {
+      "path": "./packages/dhl-express"
+    },
+    {
+      "path": "./packages/fedex"
+    },
+    {
+      "path": "./packages/ups"
+    },
+    {
+      "path": "./packages/aramex-au"
+    },
+    {
+      "path": "./packages/sherpa"
+    },
+    {
+      "path": "./packages/couriersplease"
+    },
+    {
+      "path": "./packages/webhooks"
+    },
+    {
+      "path": "./packages/testing"
+    },
+    {
+      "path": "./packages/dhl-paket"
+    },
+    {
+      "path": "./packages/gls-de"
+    },
+    {
+      "path": "./packages/dpd-de"
+    },
+    {
+      "path": "./packages/hermes-de"
+    },
+    {
+      "path": "./packages/deutsche-post"
+    },
+    {
+      "path": "./packages/dhl-freight"
+    },
+    {
+      "path": "./packages/usps"
+    },
+    {
+      "path": "./packages/canada-post"
+    },
+    {
+      "path": "./packages/royal-mail"
+    },
+    {
+      "path": "./packages/postnl"
+    },
+    {
+      "path": "./packages/ninja-van"
+    },
+    {
+      "path": "./packages/colissimo"
+    },
+    {
+      "path": "./packages/jt-express-id"
+    },
+    {
+      "path": "./packages/evri"
+    }
+  ]
+}
