@@ -95,6 +95,135 @@
     },
     {
       "path": "../evri"
+    },
+    {
+      "path": "../dhl-universal"
+    },
+    {
+      "path": "../la-poste"
+    },
+    {
+      "path": "../aramex"
+    },
+    {
+      "path": "../gls-ca"
+    },
+    {
+      "path": "../asendia"
+    },
+    {
+      "path": "../bpost"
+    },
+    {
+      "path": "../chronopost"
+    },
+    {
+      "path": "../dhl-express-xml"
+    },
+    {
+      "path": "../dhl-poland"
+    },
+    {
+      "path": "../dpd-benelux"
+    },
+    {
+      "path": "../dpd-meta"
+    },
+    {
+      "path": "../gls-group"
+    },
+    {
+      "path": "../hermes-hsi"
+    },
+    {
+      "path": "../landmark"
+    },
+    {
+      "path": "../parcelone"
+    },
+    {
+      "path": "../austrian-post"
+    },
+    {
+      "path": "../purolator"
+    },
+    {
+      "path": "../smartkargo"
+    },
+    {
+      "path": "../spring"
+    },
+    {
+      "path": "../teleship"
+    },
+    {
+      "path": "../usps-international"
+    },
+    {
+      "path": "../allied-express"
+    },
+    {
+      "path": "../allied-express-local"
+    },
+    {
+      "path": "../amazon-shipping"
+    },
+    {
+      "path": "../asendia-us"
+    },
+    {
+      "path": "../boxknight"
+    },
+    {
+      "path": "../canpar"
+    },
+    {
+      "path": "../easyship"
+    },
+    {
+      "path": "../eshipper"
+    },
+    {
+      "path": "../freightcom"
+    },
+    {
+      "path": "../geodis"
+    },
+    {
+      "path": "../hay-post"
+    },
+    {
+      "path": "../locate2u"
+    },
+    {
+      "path": "../nationex"
+    },
+    {
+      "path": "../roadie"
+    },
+    {
+      "path": "../sapient"
+    },
+    {
+      "path": "../tge"
+    },
+    {
+      "path": "../tnt"
+    },
+    {
+      "path": "../veho"
+    },
+    {
+      "path": "../zoom2u"
+    },
+    {
+      "path": "../sendle"
+    },
+    {
+      "path": "../easypost"
+    },
+    {
+      "path": "../shipengine"
     }
   ]
 }

@@ -1,6 +1,6 @@
 # @opencarriers/sdk
 
-Convenience factory for all 25 adapters, with isolated subpaths and lazy loading.
+Convenience factory for 70 provider packages and the Open Logistics Specs adapter, with isolated subpaths and lazy loading.
 
 Development-stage, mock-tested. No claim of live certification or npm publication. Carrier access and distribution terms apply.
 

@@ -9,6 +9,18 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./native": {
+      "types": "./dist/native.d.ts",
+      "import": "./dist/native.js"
+    },
+    "./tracking": {
+      "types": "./dist/tracking.d.ts",
+      "import": "./dist/tracking.js"
+    },
+    "./purchase": {
+      "types": "./dist/purchase.d.ts",
+      "import": "./dist/purchase.js"
     }
   },
   "files": [

@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>native clients · OpenCarriers</title><style>body{margin:0;background:#fafafa;color:#18181b;font:16px/1.65 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:36px 24px}header{border-bottom:1px solid #ddd;padding:18px 24px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}header img{width:220px;max-width:100%}nav{display:flex;gap:16px;flex-wrap:wrap}a{color:inherit;text-decoration:underline;text-underline-offset:3px}h1{font-size:clamp(32px,5vw,54px);line-height:1.15;letter-spacing:-.04em}h2{margin-top:32px}.table{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid #ddd;padding:12px 10px;text-align:left;vertical-align:top}th{background:#eee}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #ddd;padding:24px;border-radius:8px}footer{margin-top:40px;color:#666} @media(prefers-color-scheme:dark){body{background:#18181b;color:#fafafa}th,pre{background:#27272a}td,th,header,pre{border-color:#444}}</style><header><a href="index.html"><picture><source media="(prefers-color-scheme:dark)" srcset="logo-dark.svg"><img alt="OpenCarriers" src="logo-light.svg"></picture></a><nav><a href="orchestration.html">orchestration</a><a href="native-clients.html">native clients</a><a href="karrio-coverage.html">karrio coverage</a><a href="global-next.html">global next</a><a href="release.html">release</a><a href="shipment-lifecycle.html">shipment lifecycle</a><a href="tree-shaking.html">tree shaking</a><a href="provider-development.html">provider development</a><a href="release-hardening.html">release hardening</a></nav></header><main><h1>native clients</h1><pre># Native carrier API clients
+
+37 experimental clients expose carrier-specific methods through `client.native`. The [comparison](karrio-coverage.md) lists the exact operations and links to each package. These TypeScript clients connect directly to the carrier. They have no dependency on a Karrio server or Python.
+
+## Example
+
+```ts
+import { createShipmentProvider } from '@opencarriers/sdk/amazon-shipping';
+
+const client = createShipmentProvider({
+  provider: 'amazon-shipping',
+  config: {
+    accountId: 'store-1',
+    environment: 'test',
+    baseUrl: 'https://sandbox.sellingpartnerapi-na.amazon.com',
+    credentials: { accessToken, businessId }
+  }
+});
+
+const result = await client.native.trackShipment({
+  params: { trackingId, carrierId }
+}, { signal });
+```
+
+The native response contains HTTP status, content type and data. Validate the carrier's response schema and business status before recording success. Data can be parsed JSON, raw XML, document bytes or null for an empty response. Some carriers return a rejection in a successful HTTP response.
+
+## Configuration and requests
+
+- Use an authorized HTTPS API root. Include any account-specific base path. The package README shows the suffix added by each method. An empty suffix targets the configured endpoint itself. The caller controls the endpoint for **both** environments. Setting `test` alone cannot protect against live charges.
+- Configure a separate `trackingBaseUrl` for bpost, GLS Group, ParcelOne and TNT. Both URLs must be trusted to receive the configured credentials. Keep credentials on the server. Never populate endpoints from end-user input.
+- Provide OAuth access tokens yourself and recreate the client on rotation. For embedded credentials use the carrier's complete XML request including authentication and SOAP envelope where applicable. TNT applies form encoding to the XML. Spring supplies the command and API key. GEODIS signs the serialized body.
+- Pass named `params` for identifiers and `query` for native query parameters. Pass `body` for the carrier's own JSON object, array or XML string. For USPS International label creation and cancellation also supply `paymentToken`. TypeScript checks operation names, path fields, transport types and required inputs. It does not validate the entire carrier business schema.
+- Invoke only with trusted, validated data. Do not proxy arbitrary documents. XML documents may select the operation, including a billable shipment. The legacy DHL Express and Freightcom clients expose document submission only.
+- Each call makes one HTTP request. A booking, document retrieval and manifest can require separate calls. The clients avoid redirect following and automatic replay. Preserve provider identifiers for reconciliation. If a response is lost or `error.context.outcomeUnknown` is true, check the carrier before trying again.
+- There is no universal idempotency guarantee. Use a documented carrier-specific request field where available. Existing OpenCarriers adapters with explicit `idempotencyKey` inputs retain those contracts.
+- Native clients have no normalized rate or batch booking facade. Rate sheets and credentials are not supplied. Test each operation with approved fixtures and a carrier sandbox before production use.
+</pre><footer>Experimental SDK · Mock-tested only · MIT source license, carrier terms apply.</footer></main></html>

@@ -102,6 +102,135 @@
     },
     {
       "path": "./packages/evri"
+    },
+    {
+      "path": "./packages/dhl-universal"
+    },
+    {
+      "path": "./packages/la-poste"
+    },
+    {
+      "path": "./packages/aramex"
+    },
+    {
+      "path": "./packages/gls-ca"
+    },
+    {
+      "path": "./packages/asendia"
+    },
+    {
+      "path": "./packages/bpost"
+    },
+    {
+      "path": "./packages/chronopost"
+    },
+    {
+      "path": "./packages/dhl-express-xml"
+    },
+    {
+      "path": "./packages/dhl-poland"
+    },
+    {
+      "path": "./packages/dpd-benelux"
+    },
+    {
+      "path": "./packages/dpd-meta"
+    },
+    {
+      "path": "./packages/gls-group"
+    },
+    {
+      "path": "./packages/hermes-hsi"
+    },
+    {
+      "path": "./packages/landmark"
+    },
+    {
+      "path": "./packages/parcelone"
+    },
+    {
+      "path": "./packages/austrian-post"
+    },
+    {
+      "path": "./packages/purolator"
+    },
+    {
+      "path": "./packages/smartkargo"
+    },
+    {
+      "path": "./packages/spring"
+    },
+    {
+      "path": "./packages/teleship"
+    },
+    {
+      "path": "./packages/usps-international"
+    },
+    {
+      "path": "./packages/allied-express"
+    },
+    {
+      "path": "./packages/allied-express-local"
+    },
+    {
+      "path": "./packages/amazon-shipping"
+    },
+    {
+      "path": "./packages/asendia-us"
+    },
+    {
+      "path": "./packages/boxknight"
+    },
+    {
+      "path": "./packages/canpar"
+    },
+    {
+      "path": "./packages/easyship"
+    },
+    {
+      "path": "./packages/eshipper"
+    },
+    {
+      "path": "./packages/freightcom"
+    },
+    {
+      "path": "./packages/geodis"
+    },
+    {
+      "path": "./packages/hay-post"
+    },
+    {
+      "path": "./packages/locate2u"
+    },
+    {
+      "path": "./packages/nationex"
+    },
+    {
+      "path": "./packages/roadie"
+    },
+    {
+      "path": "./packages/sapient"
+    },
+    {
+      "path": "./packages/tge"
+    },
+    {
+      "path": "./packages/tnt"
+    },
+    {
+      "path": "./packages/veho"
+    },
+    {
+      "path": "./packages/zoom2u"
+    },
+    {
+      "path": "./packages/sendle"
+    },
+    {
+      "path": "./packages/easypost"
+    },
+    {
+      "path": "./packages/shipengine"
     }
   ]
 }

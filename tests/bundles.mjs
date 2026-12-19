@@ -7,7 +7,7 @@ import { build } from 'esbuild';
 import { rollup } from 'rollup';
 import { nodeResolve } from '@rollup/plugin-node-resolve';
 
-const carriers=['open-logistics','ghtk','ghn','evri','jt-express-id','colissimo','ninja-van','postnl','royal-mail','canada-post','usps','australia-post','seko','parcelpoint','interparcel','border-express','dhl-express','fedex','ups','aramex-au','sherpa','couriersplease','dhl-paket','gls-de','dpd-de','hermes-de','deutsche-post','dhl-freight'];
+const carriers=['asendia','bpost','chronopost','dhl-express-xml','dhl-poland','dpd-benelux','dpd-meta','gls-group','hermes-hsi','landmark','parcelone','austrian-post','purolator','smartkargo','spring','teleship','usps-international','allied-express','allied-express-local','amazon-shipping','asendia-us','boxknight','canpar','easyship','eshipper','freightcom','geodis','hay-post','locate2u','nationex','roadie','sapient','tge','tnt','veho','zoom2u','sendle','easypost','shipengine','dhl-universal','la-poste','aramex','gls-ca','open-logistics','ghtk','ghn','evri','jt-express-id','colissimo','ninja-van','postnl','royal-mail','canada-post','usps','australia-post','seko','parcelpoint','interparcel','border-express','dhl-express','fedex','ups','aramex-au','sherpa','couriersplease','dhl-paket','gls-de','dpd-de','hermes-de','deutsche-post','dhl-freight'];
 const re=/\/packages\/([^/]+)\/dist\//;
 const modulePackage=id=>id.replaceAll('\\','/').match(re)?.[1];
 const packages=ids=>new Set(ids.map(id=>modulePackage(resolve(id))).filter(Boolean));

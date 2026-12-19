@@ -6,7 +6,7 @@ All examples use authorized credentials, mock fixtures and explicit API versions
 |---|---|---|
 | `usps` | `tracking-v3r2` | OAuth; POST tracking; ZIP and mailing-date options |
 | `canada-post` | `tracking-rest-v2` | Legacy Basic/XML tracking summary and native details |
-| `royal-mail` | `tracking-v2` | IBM subscription credentials; native events only; explicit authorized sandbox URL |
+| `royal-mail` | `tracking-v2` | IBM subscription credentials; normalized tracking and native events; explicit authorized sandbox URL |
 | `postnl` | `shipping-status-v2` | API key; normalized and native status |
 | `ninja-van` | `orders-v4.2` | Domestic single-parcel order, pending-pickup cancellation, PDF waybill |
 | `colissimo` | `suivi-v2` | La Poste tracking subscription, Colissimo holder only, limited status mapping |

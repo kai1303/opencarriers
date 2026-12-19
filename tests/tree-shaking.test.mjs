@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createShipmentProvider as selective } from '@opencarriers/sdk/seko';
 import { createShipmentProvider as lazy } from '@opencarriers/sdk/lazy';
-const carriers=['open-logistics','ghtk','ghn','evri','jt-express-id','colissimo','ninja-van','postnl','royal-mail','canada-post','usps','australia-post','seko','parcelpoint','interparcel','border-express','dhl-express','fedex','ups','aramex-au','sherpa','couriersplease','dhl-paket','gls-de','dpd-de','hermes-de','deutsche-post','dhl-freight'];
+const carriers=['asendia','bpost','chronopost','dhl-express-xml','dhl-poland','dpd-benelux','dpd-meta','gls-group','hermes-hsi','landmark','parcelone','austrian-post','purolator','smartkargo','spring','teleship','usps-international','allied-express','allied-express-local','amazon-shipping','asendia-us','boxknight','canpar','easyship','eshipper','freightcom','geodis','hay-post','locate2u','nationex','roadie','sapient','tge','tnt','veho','zoom2u','sendle','easypost','shipengine','dhl-universal','la-poste','aramex','gls-ca','open-logistics','ghtk','ghn','evri','jt-express-id','colissimo','ninja-van','postnl','royal-mail','canada-post','usps','australia-post','seko','parcelpoint','interparcel','border-express','dhl-express','fedex','ups','aramex-au','sherpa','couriersplease','dhl-paket','gls-de','dpd-de','hermes-de','deutsche-post','dhl-freight'];
 const sekoConfig={provider:'seko',config:{accessKey:'fake',accountId:'test',currency:'AUD'}};
 const fedexConfig={provider:'fedex',config:{credentials:{clientId:'fake',clientSecret:'fake',accountNumber:'test'}}};
 function loaded(source){

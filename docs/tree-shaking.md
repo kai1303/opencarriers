@@ -12,7 +12,7 @@ const seko = createShipmentProvider({
 });
 ```
 
-Available subpaths: `australia-post`, `seko`, `parcelpoint`, `interparcel`, `border-express`, `dhl-express`, `fedex`, `ups`, `aramex-au`, `sherpa`, `couriersplease`, `dhl-paket`, `gls-de`. Each imports one provider and shared dependencies only. The factory retains the original configuration envelope, typed facade, and version selection. The SDK package still declares all thirteen carrier packages as installation dependencies; selective imports reduce loaded/bundled code, not the installed dependency set.
+Each [provider in the SDK](../README.md#providers) has a selective entry point at `@opencarriers/sdk/<provider-id>`, including native clients. The SDK declares all provider packages as installation dependencies. Selective imports reduce the amount of code loaded into a bundle.
 
 To minimize installed dependencies after publication, install only `@opencarriers/core` and individual carrier packages, then use `createShipmentProviderFactory({seko: createSEKO})`. Community providers remain supported with this factory. The packages are not yet published.
 
@@ -34,7 +34,7 @@ The lazy entry uses literal dynamic imports and selects a carrier at runtime. Al
 
 ## Tests and measurements
 
-- `npm test`: runtime, type, IntelliSense and actual Node ESM module-loading tests. Each selective entry loads exactly one carrier; the full SDK loads all thirteen; lazy loads zero before invocation and only requested carriers afterwards. The version-specific and labels-only entry points are checked too.
+- `npm test` checks runtime behavior, types, IntelliSense and Node ESM module loading. Each selective entry loads one carrier. The full SDK loads every adapter. The lazy entry loads only the requested carriers after invocation. Tests also cover the version-specific and labels-only entry points.
 - `npm run test:bundles`: esbuild and Rollup regression tests covering all selective paths, full, lazy, selected registry, version-specific and label-only bundles. Checks actual retained module identities, initial static chunks versus all emitted chunks, and initial sizes relative to the full SDK. Generates `bundle-report.json` with raw and gzipped initial sizes and total output bytes. esbuild output is minified; Rollup output is not, so compare only within each bundler.
 - CI runs both tests on Node 20 and 22 and uploads bundle measurements. The CI workflow is included but has not run in GitHub yet.
 

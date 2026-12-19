@@ -72,3 +72,25 @@ openLogistics.cancelShipment(logisticsRef, { idempotencyKey: 'void-42' });
 openLogistics.cancelShipment(logisticsRef, 'void-42');
 // @ts-expect-error voids always require a key
 openLogistics.cancelShipment(logisticsRef, {});
+
+const roadieNative = createShipmentProvider({ provider: 'roadie', config: {
+  accountId: 'a', environment: 'test', baseUrl: 'https://example.test', credentials: { accessToken: 'x' }
+} });
+roadieNative.native.trackShipment({ params: { shipmentId: 'A' } });
+// @ts-expect-error native clients require the correct path identifiers
+roadieNative.native.trackShipment({ params: { trackingNumber: 'A' } });
+// @ts-expect-error no normalized purchase on the native client
+roadieNative.createShipment({});
+// @ts-expect-error JSON body required
+roadieNative.native.createShipment({});
+const universal = createShipmentProvider({ provider: 'dhl-universal', config: {
+  accountId: 'a', apiKey: 'x', environment: 'production'
+} });
+universal.version('unified-tracking').trackShipment('123');
+// @ts-expect-error tracking-only
+universal.createShipment({});
+const epHub = createShipmentProvider({ provider: 'easypost', config: {
+  accountId: 'a', environment: 'test', apiKey: 'EZTK_test'
+} });
+// @ts-expect-error a rate must be selected explicitly
+epHub.createShipment({ serviceId: 'S' });

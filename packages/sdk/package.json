@@ -125,6 +125,178 @@
     "./evri": {
       "types": "./dist/evri.d.ts",
       "import": "./dist/evri.js"
+    },
+    "./dhl-universal": {
+      "types": "./dist/dhl-universal.d.ts",
+      "import": "./dist/dhl-universal.js"
+    },
+    "./la-poste": {
+      "types": "./dist/la-poste.d.ts",
+      "import": "./dist/la-poste.js"
+    },
+    "./aramex": {
+      "types": "./dist/aramex.d.ts",
+      "import": "./dist/aramex.js"
+    },
+    "./gls-ca": {
+      "types": "./dist/gls-ca.d.ts",
+      "import": "./dist/gls-ca.js"
+    },
+    "./asendia": {
+      "types": "./dist/asendia.d.ts",
+      "import": "./dist/asendia.js"
+    },
+    "./bpost": {
+      "types": "./dist/bpost.d.ts",
+      "import": "./dist/bpost.js"
+    },
+    "./chronopost": {
+      "types": "./dist/chronopost.d.ts",
+      "import": "./dist/chronopost.js"
+    },
+    "./dhl-express-xml": {
+      "types": "./dist/dhl-express-xml.d.ts",
+      "import": "./dist/dhl-express-xml.js"
+    },
+    "./dhl-poland": {
+      "types": "./dist/dhl-poland.d.ts",
+      "import": "./dist/dhl-poland.js"
+    },
+    "./dpd-benelux": {
+      "types": "./dist/dpd-benelux.d.ts",
+      "import": "./dist/dpd-benelux.js"
+    },
+    "./dpd-meta": {
+      "types": "./dist/dpd-meta.d.ts",
+      "import": "./dist/dpd-meta.js"
+    },
+    "./gls-group": {
+      "types": "./dist/gls-group.d.ts",
+      "import": "./dist/gls-group.js"
+    },
+    "./hermes-hsi": {
+      "types": "./dist/hermes-hsi.d.ts",
+      "import": "./dist/hermes-hsi.js"
+    },
+    "./landmark": {
+      "types": "./dist/landmark.d.ts",
+      "import": "./dist/landmark.js"
+    },
+    "./parcelone": {
+      "types": "./dist/parcelone.d.ts",
+      "import": "./dist/parcelone.js"
+    },
+    "./austrian-post": {
+      "types": "./dist/austrian-post.d.ts",
+      "import": "./dist/austrian-post.js"
+    },
+    "./purolator": {
+      "types": "./dist/purolator.d.ts",
+      "import": "./dist/purolator.js"
+    },
+    "./smartkargo": {
+      "types": "./dist/smartkargo.d.ts",
+      "import": "./dist/smartkargo.js"
+    },
+    "./spring": {
+      "types": "./dist/spring.d.ts",
+      "import": "./dist/spring.js"
+    },
+    "./teleship": {
+      "types": "./dist/teleship.d.ts",
+      "import": "./dist/teleship.js"
+    },
+    "./usps-international": {
+      "types": "./dist/usps-international.d.ts",
+      "import": "./dist/usps-international.js"
+    },
+    "./allied-express": {
+      "types": "./dist/allied-express.d.ts",
+      "import": "./dist/allied-express.js"
+    },
+    "./allied-express-local": {
+      "types": "./dist/allied-express-local.d.ts",
+      "import": "./dist/allied-express-local.js"
+    },
+    "./amazon-shipping": {
+      "types": "./dist/amazon-shipping.d.ts",
+      "import": "./dist/amazon-shipping.js"
+    },
+    "./asendia-us": {
+      "types": "./dist/asendia-us.d.ts",
+      "import": "./dist/asendia-us.js"
+    },
+    "./boxknight": {
+      "types": "./dist/boxknight.d.ts",
+      "import": "./dist/boxknight.js"
+    },
+    "./canpar": {
+      "types": "./dist/canpar.d.ts",
+      "import": "./dist/canpar.js"
+    },
+    "./easyship": {
+      "types": "./dist/easyship.d.ts",
+      "import": "./dist/easyship.js"
+    },
+    "./eshipper": {
+      "types": "./dist/eshipper.d.ts",
+      "import": "./dist/eshipper.js"
+    },
+    "./freightcom": {
+      "types": "./dist/freightcom.d.ts",
+      "import": "./dist/freightcom.js"
+    },
+    "./geodis": {
+      "types": "./dist/geodis.d.ts",
+      "import": "./dist/geodis.js"
+    },
+    "./hay-post": {
+      "types": "./dist/hay-post.d.ts",
+      "import": "./dist/hay-post.js"
+    },
+    "./locate2u": {
+      "types": "./dist/locate2u.d.ts",
+      "import": "./dist/locate2u.js"
+    },
+    "./nationex": {
+      "types": "./dist/nationex.d.ts",
+      "import": "./dist/nationex.js"
+    },
+    "./roadie": {
+      "types": "./dist/roadie.d.ts",
+      "import": "./dist/roadie.js"
+    },
+    "./sapient": {
+      "types": "./dist/sapient.d.ts",
+      "import": "./dist/sapient.js"
+    },
+    "./tge": {
+      "types": "./dist/tge.d.ts",
+      "import": "./dist/tge.js"
+    },
+    "./tnt": {
+      "types": "./dist/tnt.d.ts",
+      "import": "./dist/tnt.js"
+    },
+    "./veho": {
+      "types": "./dist/veho.d.ts",
+      "import": "./dist/veho.js"
+    },
+    "./zoom2u": {
+      "types": "./dist/zoom2u.d.ts",
+      "import": "./dist/zoom2u.js"
+    },
+    "./sendle": {
+      "types": "./dist/sendle.d.ts",
+      "import": "./dist/sendle.js"
+    },
+    "./easypost": {
+      "types": "./dist/easypost.d.ts",
+      "import": "./dist/easypost.js"
+    },
+    "./shipengine": {
+      "types": "./dist/shipengine.d.ts",
+      "import": "./dist/shipengine.js"
     }
   },
   "files": [
@@ -161,7 +333,50 @@
     "@opencarriers/ninja-van": "0.1.0",
     "@opencarriers/colissimo": "0.1.0",
     "@opencarriers/jt-express-id": "0.1.0",
-    "@opencarriers/evri": "0.1.0"
+    "@opencarriers/evri": "0.1.0",
+    "@opencarriers/dhl-universal": "0.1.0",
+    "@opencarriers/la-poste": "0.1.0",
+    "@opencarriers/aramex": "0.1.0",
+    "@opencarriers/gls-ca": "0.1.0",
+    "@opencarriers/asendia": "0.1.0",
+    "@opencarriers/bpost": "0.1.0",
+    "@opencarriers/chronopost": "0.1.0",
+    "@opencarriers/dhl-express-xml": "0.1.0",
+    "@opencarriers/dhl-poland": "0.1.0",
+    "@opencarriers/dpd-benelux": "0.1.0",
+    "@opencarriers/dpd-meta": "0.1.0",
+    "@opencarriers/gls-group": "0.1.0",
+    "@opencarriers/hermes-hsi": "0.1.0",
+    "@opencarriers/landmark": "0.1.0",
+    "@opencarriers/parcelone": "0.1.0",
+    "@opencarriers/austrian-post": "0.1.0",
+    "@opencarriers/purolator": "0.1.0",
+    "@opencarriers/smartkargo": "0.1.0",
+    "@opencarriers/spring": "0.1.0",
+    "@opencarriers/teleship": "0.1.0",
+    "@opencarriers/usps-international": "0.1.0",
+    "@opencarriers/allied-express": "0.1.0",
+    "@opencarriers/allied-express-local": "0.1.0",
+    "@opencarriers/amazon-shipping": "0.1.0",
+    "@opencarriers/asendia-us": "0.1.0",
+    "@opencarriers/boxknight": "0.1.0",
+    "@opencarriers/canpar": "0.1.0",
+    "@opencarriers/easyship": "0.1.0",
+    "@opencarriers/eshipper": "0.1.0",
+    "@opencarriers/freightcom": "0.1.0",
+    "@opencarriers/geodis": "0.1.0",
+    "@opencarriers/hay-post": "0.1.0",
+    "@opencarriers/locate2u": "0.1.0",
+    "@opencarriers/nationex": "0.1.0",
+    "@opencarriers/roadie": "0.1.0",
+    "@opencarriers/sapient": "0.1.0",
+    "@opencarriers/tge": "0.1.0",
+    "@opencarriers/tnt": "0.1.0",
+    "@opencarriers/veho": "0.1.0",
+    "@opencarriers/zoom2u": "0.1.0",
+    "@opencarriers/sendle": "0.1.0",
+    "@opencarriers/easypost": "0.1.0",
+    "@opencarriers/shipengine": "0.1.0"
   },
   "sideEffects": false
 }
