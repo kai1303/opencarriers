@@ -89,6 +89,12 @@
       "path": "./packages/ghn"
     },
     {
+      "path": "./packages/ghtk"
+    },
+    {
+      "path": "./packages/open-logistics"
+    },
+    {
       "path": "./packages/colissimo"
     },
     {

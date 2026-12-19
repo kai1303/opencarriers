@@ -145,3 +145,32 @@ test('GHN rejects unsupported bookings and pre-aborted writes before dispatch', 
     err => err.code === 'ABORTED' && !err.context.outcomeUnknown
   );
 });
+
+test('GHN sends consistent grams for equivalent units and rounds fractions up once', async () => {
+  const weights = [];
+  const p = provider(async req => {
+    weights.push((await req.json()).weight);
+    return ok({ ...created, total: 100 });
+  });
+  for (const [value, unit] of [[700, 'g'], [0.7, 'kg'], [2.007, 'kg'], [700.01, 'g']]) {
+    const parcels = [{ ...parcel, weight: { value, unit } }];
+    await p.getRates({ ...quote, parcels });
+    await p.createShipment({ ...booking, parcels });
+  }
+  assert.deepEqual(weights, [700, 700, 700, 700, 2007, 2007, 701, 701]);
+});
+
+test('GHN sends the caller key unchanged as the client order code on each attempt', async () => {
+  const { reference, ...fields } = booking;
+  const codes = [];
+  const p = provider(async req => {
+    codes.push((await req.json()).client_order_code);
+    return ok(created);
+  });
+  const request = { ...fields, idempotencyKey: 'merchant-42' };
+  assert.equal((await p.createShipment(request)).reference, request.idempotencyKey);
+  await p.createShipment({ ...request, reference: request.idempotencyKey });
+  await assert.rejects(p.createShipment({ ...request, reference }), { code: 'INVALID_REQUEST' });
+  await assert.rejects(p.createShipment({ ...fields, idempotencyKey: 'x'.repeat(51) }), { code: 'INVALID_REQUEST' });
+  assert.deepEqual(codes, ['merchant-42', 'merchant-42']);
+});

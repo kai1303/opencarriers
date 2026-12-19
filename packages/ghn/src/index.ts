@@ -1,3 +1,4 @@
+import type { OrderIdentity } from '@opencarriers/carrier-http';
 import { ShippingError, createVersionSelector, defineProvider, withFacade } from '@opencarriers/core';
 import type {
   Address, CallOptions, ContactAddress, CreateShipmentRequest, DeliveryStatus, FetchTransport,
@@ -5,7 +6,7 @@ import type {
 } from '@opencarriers/core';
 import {
   CarrierHttp, array, assertShipmentScope, bad, cancellationFailure, invalid, metric,
-  normalizationFailure, object, required, text, writeFailure
+  normalizationFailure, object, orderIdentity, required, text, writeFailure
 } from '@opencarriers/carrier-http';
 
 export interface GHNConfig {
@@ -39,15 +40,16 @@ export interface GHNRateRequest extends RateRequest, GHNCharges {
   readonly serviceId?: '2';
 }
 
-export interface GHNShipmentRequest extends CreateShipmentRequest, GHNCharges {
+interface BookingFields extends CreateShipmentRequest, GHNCharges {
   readonly from: GHNContact;
   readonly to: GHNContact;
   readonly serviceId: '2';
-  readonly reference: string;
   readonly content: string;
   readonly paymentBy: 'sender' | 'recipient';
   readonly requiredNote: 'KHONGCHOXEMHANG' | 'CHOXEMHANGKHONGTHU' | 'CHOTHUHANG';
 }
+
+export type GHNShipmentRequest = BookingFields & OrderIdentity<'reference'>;
 
 export interface GHNShipment extends Shipment {
   readonly trackingNumber: string;
@@ -169,7 +171,7 @@ function build(config: GHNConfig) {
       invalid('Choose a valid GHN inspection instruction');
     }
     validateCharges(input);
-    const reference = boundedText(input.reference, 'Client order reference', 50);
+    const reference = boundedText(orderIdentity(input.reference, input.idempotencyKey, 'reference'), 'Client order reference', 50);
     const fromAddress = fullAddress(input.from);
     const toAddress = fullAddress(input.to);
     const body = {

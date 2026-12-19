@@ -1,4 +1,4 @@
-import { ShippingError } from './index.js';
+import { ShippingError, uncertainWrite } from './index.js';
 import type { CallOptions, ProviderIdentity, Rate, Money, Shipment } from './index.js';
 
 /** A provider-specific operation is retained rather than widened to a common request. */
@@ -8,7 +8,7 @@ type Input<P,M extends Method> = P extends { [K in M]: (input: infer I, ...args:
 export type RateJob<R> = { [K in Alias<R,'getRates'>]: {readonly provider:K;readonly request:Input<R[K],'getRates'>} }[Alias<R,'getRates'>];
 export type ShipmentJob<R> = { [K in Alias<R,'createShipment'>]: {readonly id:string;readonly provider:K;readonly request:Input<R[K],'createShipment'>} }[Alias<R,'createShipment'>];
 export interface ExecutionOptions extends CallOptions {readonly concurrency?:number;}
-export interface OperationFailure {readonly code:string;readonly message:string;readonly outcomeUnknown?:boolean;readonly resourceId?:string;}
+export interface OperationFailure {readonly providerCode?:string;readonly retryAfter?:string;readonly httpStatus?:number;readonly code:string;readonly message:string;readonly outcomeUnknown?:boolean;readonly resourceId?:string;}
 export interface ComparedRate {readonly provider:string;readonly rate:Rate;}
 type RateOutput<P> = P extends {getRates:(...args:never[])=>infer O} ? Awaited<O> extends readonly (infer T)[] ? T extends Rate ? T : Rate : Rate : Rate;
 /** Discriminated by registered alias; retains native booking tokens and other rate fields. */
@@ -18,7 +18,21 @@ export type ShipmentBatchItem = {readonly id:string;readonly provider:string} & 
 export type RateStrategy<T extends ComparedRate = ComparedRate> = 'cheapest'|'fastest'|((rates:readonly T[])=>T|undefined);
 export interface RateSelectionOptions<T extends ComparedRate = ComparedRate> {readonly strategy:RateStrategy<T>;readonly currency?:string;}
 function invalid(message:string):never {throw new ShippingError('INVALID_REQUEST',message);}
-function failure(e:unknown,write=false):OperationFailure {return e instanceof ShippingError?{code:e.code,message:e.message,...((e.context.outcomeUnknown||(write&&(['NETWORK_ERROR','TIMEOUT','ABORTED','INVALID_RESPONSE'].includes(e.code)||(e.context.httpStatus===408||(e.context.httpStatus??0)>=500))))?{outcomeUnknown:true}:{}),...(e.context.resourceId?{resourceId:e.context.resourceId}:{})}:{code:'PROVIDER_ERROR',message:'Provider operation failed',...(write?{outcomeUnknown:true}:{})};}
+function failure(e: unknown, write = false): OperationFailure {
+  if (!(e instanceof ShippingError)) {
+    return { code: 'PROVIDER_ERROR', message: 'Provider operation failed', ...(write ? { outcomeUnknown: true } : {}) };
+  }
+  const { resourceId, httpStatus, providerCode, retryAfter, outcomeUnknown } = e.context;
+  const uncertain = outcomeUnknown || (write && uncertainWrite(e));
+  return {
+    code: e.code, message: e.message,
+    ...(uncertain ? { outcomeUnknown: true } : {}),
+    ...(resourceId ? { resourceId } : {}),
+    ...(providerCode ? { providerCode } : {}),
+    ...(httpStatus !== undefined ? { httpStatus } : {}),
+    ...(retryAfter ? { retryAfter } : {})
+  };
+}
 function providerMethod(p:ProviderIdentity|undefined,key:Method): (input:unknown,options?:CallOptions)=>Promise<unknown> {
  if(!p)throw new ShippingError('UNKNOWN_PROVIDER','Unknown provider alias');
  const fn=(p as unknown as Record<string,unknown>)[key];

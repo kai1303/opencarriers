@@ -13,6 +13,8 @@ export async function createShipmentProvider<const I extends BuiltInProviderConf
 async function load(input: BuiltInProviderConfig) {
   const { provider, config } = input;
   switch (provider) {
+    case 'open-logistics': return (await import('@opencarriers/open-logistics')).createOpenLogistics(config);
+    case 'ghtk': return (await import('@opencarriers/ghtk')).createGHTK(config);
     case 'ghn': return (await import('@opencarriers/ghn')).createGHN(config);
     case 'evri': return (await import('@opencarriers/evri')).createEvri(config);
     case 'jt-express-id': return (await import('@opencarriers/jt-express-id')).createJTExpressID(config);

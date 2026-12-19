@@ -40,3 +40,35 @@ ghnVersion.getShipmentByReference('test-42');
 ghn.version('v1');
 // @ts-expect-error GHN requires a numeric shop ID
 createShipmentProvider({ provider: 'ghn', config: { token: 'test', shopId: '1' } });
+
+const ghtk = createShipmentProvider({ provider: 'ghtk', config: { token: 'test', partnerCode: 'test-partner', accountId: 'test-shop' } });
+ghtk.version('open-api').getShipmentByReference('test-42');
+// @ts-expect-error GHTK exposes its Open API profile
+ghtk.version('v2');
+// @ts-expect-error GHTK scopes resources to an account even when the partner code is shared
+createShipmentProvider({ provider: 'ghtk', config: { token: 'test', partnerCode: 'test-partner' } });
+
+const openLogistics = createShipmentProvider({
+  provider: 'open-logistics',
+  config: { baseUrl: 'https://shipping.example.test', apiKey: 'sk_test_x', accountId: 'test' }
+});
+openLogistics.version('draft-0.1').getShipment('shp_fixture');
+// @ts-expect-error Open Logistics purchases require a scoped rate and an idempotency key
+openLogistics.createShipment({ rate: 'rate_fixture' });
+
+type GHNBooking = Parameters<typeof ghn.createShipment>[0];
+declare const ghnFields: Omit<GHNBooking, 'reference' | 'idempotencyKey'>;
+ghn.createShipment({ ...ghnFields, idempotencyKey: 'merchant-42' });
+ghn.createShipment({ ...ghnFields, reference: 'merchant-42' });
+// @ts-expect-error GHN needs a reference or a caller-provided key
+ghn.createShipment(ghnFields);
+type GHTKBooking = Parameters<typeof ghtk.createShipment>[0];
+declare const ghtkFields: Omit<GHTKBooking, 'reference' | 'idempotencyKey'>;
+new OpenCarriers().register('warehouse', ghtk).createShipmentBatch([
+  { id: 'job', provider: 'warehouse', request: { ...ghtkFields, idempotencyKey: 'merchant-42' } }
+]);
+declare const logisticsRef: import('@opencarriers/core').ResourceRef;
+openLogistics.cancelShipment(logisticsRef, { idempotencyKey: 'void-42' });
+openLogistics.cancelShipment(logisticsRef, 'void-42');
+// @ts-expect-error voids always require a key
+openLogistics.cancelShipment(logisticsRef, {});

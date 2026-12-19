@@ -27,6 +27,8 @@ Use the current two-level GHN address catalogue. Set `region` to the province or
 
 If GHN returns an uncertain booking outcome, call `getShipmentByReference(reference)` to look up the original order before submitting again. When a malformed booking response contains a tracking code, the SDK preserves it in `ShippingError.context.resourceId`. You can supply an abort signal as the last argument to bound the wait.
 
+You may supply `idempotencyKey` in place of `reference` for booking. Both map to `client_order_code` and must match if supplied together. Use that same value for lookup and reconciliation.
+
 ## Track, print, and cancel
 
 - `trackShipment(trackingNumber)` returns the current status and GHN's original status code.

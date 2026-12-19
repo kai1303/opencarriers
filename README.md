@@ -11,12 +11,12 @@
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-first-3178C6.svg">
   <img alt="Node.js 20 or newer" src="https://img.shields.io/badge/Node.js-20%2B-339933.svg">
-  <img alt="26 provider packages" src="https://img.shields.io/badge/provider%20packages-26-2563eb.svg">
+  <img alt="27 provider packages" src="https://img.shields.io/badge/provider%20packages-27-2563eb.svg">
 </p>
 
 An open-source, TypeScript-first toolkit for integrating shipping providers through a consistent, type-safe API. Use your own carrier accounts, choose your API versions, and keep shipping logic inside your application.
 
-**Status:** Early development · v0.1.0 · Node.js 20+ · 26 provider packages (including partial and gateway integrations).
+**Status:** Early development · v0.1.0 · Node.js 20+ · 27 provider packages (including partial and gateway integrations).
 
 [Quick start](#quick-start) · [Providers](#providers) · [Tree shaking](#tree-shaking-and-selective-imports) · [Versioning](#carrier-api-versioning) · [Label Studio](#label-studio) · [Contributing](#contributing)
 
@@ -79,7 +79,7 @@ const shipping = createShipmentProvider({
 });
 ```
 
-For dynamic carrier selection, use `@opencarriers/sdk/lazy` with `await createShipmentProvider(...)`. The same config inference and facade methods are preserved. All 26 selective entry points are available; only the selected carrier is loaded. The lazy entry loads carrier modules on demand. The full SDK remains available for convenience.
+For dynamic carrier selection, use `@opencarriers/sdk/lazy` with `await createShipmentProvider(...)`. The same config inference and facade methods are preserved. The 27 carrier packages and the Open Logistics Specs adapter each have a selective entry point that loads the selected provider. The lazy entry loads carrier modules on demand. The full SDK remains available for convenience.
 
 For smaller installations (not just bundles), use the standalone carrier packages and the core factory builder. See [selective imports and bundler testing](docs/tree-shaking.md) for details and limitations.
 
@@ -112,13 +112,16 @@ The table reflects implemented **normalized SDK operations**, not all operations
 | `postnl` | `shipping-status-v2` | — | — | Normalized + native | — | — |
 | `ninja-van` | `orders-v4.2` | — | Domestic single parcel | — | PDF waybill | Pending pickup |
 | `ghn` | `shipping-v2` | Yes | Vietnam domestic, single parcel under 20 kg | Current status | A5 HTML print URL | Before pickup |
+| `ghtk` | `open-api` | Yes | Vietnam domestic, single parcel, district-based addresses | Current status | A6 PDF | Before pickup |
 | `colissimo` | `suivi-v2` | — | — | Limited normalized status | — | — |
 | `jt-express-id` | `dashboard-tracking` | — | — | Events, status unknown | — | — |
 | `evri` | Consumer-defined | Gateway | Gateway | Gateway | Gateway | Gateway |
 
 ¹ Australia Post normalized rates and creation currently cover domestic shipments with an explicit service ID. ² Interparcel supports domestic paid booking and defaults to its live endpoint; verify legacy profile availability. ³ Global normalized shipment creation covers standard parcels and a bounded DAP/DDP goods declaration workflow; special routes, customs filings and carrier-specific services are not covered. FedEx is synchronous only (up to 40 parcels). Rate quoting for customs-heavy routes remains incomplete. See [global shipment guide](docs/global-shipping.md). Gateway = user-supplied authorized ParcelPoint, CouriersPlease or Evri implementation; native HTTP APIs are not implemented. StarTrack is an explicit network configuration of `australia-post`, not another package. See [P1 Australian integrations](docs/p1-australia.md). See [German integrations](docs/germany.md) for the DHL Paket and GLS workflows, account requirements and limitations. See [DPD, Hermes and Packstation](docs/germany-next.md) for SOAP integration and service point lookup. See [advanced Germany integrations](docs/germany-advanced.md) for the bundled DPD decoder, DHL locations and returns, Postfiliale, Deutsche Post and DHL Freight. A dash means not implemented in the normalized API.
 
-See the [GHN guide](packages/ghn/README.md) for Vietnamese address fields and booking reconciliation.
+See the [GHN guide](packages/ghn/README.md) and [GHTK guide](packages/ghtk/README.md) for address requirements and booking recovery.
+
+**Open Logistics Specs** is supported through a separate [protocol adapter](packages/open-logistics/README.md) for provider-hosted endpoints that implement the draft.
 
 ## Usage
 
@@ -141,6 +144,8 @@ const cheapest = network.selectRate(comparison, {
   strategy: 'cheapest', currency: 'AUD',
 });
 ```
+
+For supported providers, pass an `idempotencyKey` in the booking request. See [caller-provided keys and carrier behavior](docs/orchestration.md#caller-provided-idempotency-keys).
 
 The variables above are configured instances and carrier-specific requests. No exchange-rate conversion, automatic booking, retries or fallback are performed. See [orchestration](docs/orchestration.md), [new global providers](docs/global-next.md), and [release readiness](docs/release.md).
 

@@ -1,4 +1,4 @@
-import {ShippingError} from '@opencarriers/core';
+import {ShippingError, uncertainWrite} from '@opencarriers/core';
 import type {CallOptions,FetchTransport,Parcel,Money,CustomsDeclaration,CreateShipmentRequest,ResourceRef} from '@opencarriers/core';
 export type Json=Record<string,unknown>;
 export const invalid=(message:string):never=>{throw new ShippingError('INVALID_REQUEST',message)};
@@ -10,12 +10,44 @@ export function required(x:string,name:string):string{if(typeof x!=='string'||!x
 export function segment(x:string){required(x,'Identifier');if(x==='.'||x==='..')invalid('Invalid identifier');return encodeURIComponent(x);}
 export function basic(a:string,b:string){required(a,'API username');required(b,'API password');if(a.includes(':'))invalid('Invalid Basic Auth username');return 'Basic '+btoa(String.fromCharCode(...new TextEncoder().encode(a+':'+b)));}
 export function money(amount:unknown,currency:unknown):Money{const a=typeof amount==='number'?String(amount):amount;if(typeof a!=='string'||!/^\d+(\.\d+)?$/.test(a)||typeof currency!=='string'||! /^[A-Z]{3}$/.test(currency))return bad('Invalid price');return {amount:a,currency};}
-export function metric(p:Parcel){const w=p.weight.value*({g:.001,kg:1,oz:.028349523125,lb:.45359237}[p.weight.unit]);const d=p.dimensions;if(!d||!Number.isFinite(w)||w<=0) return invalid('Positive weight and dimensions required');const f={mm:.1,cm:1,m:100,in:2.54}[d.unit];const dimensions={length:Math.ceil(d.length*f),width:Math.ceil(d.width*f),height:Math.ceil(d.height*f)};if(Object.values(dimensions).some(v=>!Number.isFinite(v)||v<=0))invalid('Positive dimensions required');return {weight:Math.ceil(w*1000)/1000,dimensions};}
+// These carriers use a merchant-supplied order identifier as their duplicate check.
+export type OrderIdentity<Field extends string> =
+  | (Readonly<Record<Field, string>> & { readonly idempotencyKey?: string })
+  | (Partial<Readonly<Record<Field, string>>> & { readonly idempotencyKey: string });
+
+export function orderIdentity(native: string | undefined, key: string | undefined, field: string): string {
+  if (key === undefined) return required(native ?? '', field);
+  if (native !== undefined && native !== key) invalid('idempotencyKey must match ' + field);
+  return required(key, 'Idempotency key');
+}
+
+export function weightInGrams(weight: Parcel['weight']): number {
+  if (!Number.isFinite(weight?.value) || weight.value <= 0) invalid('Positive parcel weight required');
+  const raw = weight.value * ({ g: 1, kg: 1000, oz: 28.349523125, lb: 453.59237 }[weight.unit]);
+  // Exact gram inputs stay integers. Check the inverse before rounding kg up (e.g. 2.007).
+  const nearest = Math.round(raw);
+  const grams = weight.unit === 'kg' && nearest / 1000 === weight.value ? nearest : Math.ceil(raw);
+  if (!Number.isSafeInteger(grams) || grams <= 0) invalid('Invalid parcel weight or unit');
+  return grams;
+}
+export function metric(p: Parcel) {
+  const weight = weightInGrams(p.weight) / 1000;
+  const d = p.dimensions;
+  if (!d) return invalid('Positive weight and dimensions required');
+  const scale = { mm: .1, cm: 1, m: 100, in: 2.54 }[d.unit];
+  const dimensions = { length: Math.ceil(d.length * scale), width: Math.ceil(d.width * scale), height: Math.ceil(d.height * scale) };
+  if (Object.values(dimensions).some(v => !Number.isFinite(v) || v <= 0)) invalid('Positive dimensions required');
+  return { weight, dimensions };
+}
 export function location(...parts:unknown[]){return parts.filter(x=>typeof x==='string'&&x.trim()).join(' ');}
 export class CarrierHttp {
  private readonly base:string;private readonly transport:FetchTransport;
  constructor(base:string,transport?:FetchTransport){const u=new URL(base);if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash)invalid('HTTPS API URL required');this.base=u.href.replace(/\/$/,'');this.transport=transport??fetch;}
- async send(path:string,init:RequestInit,o?:CallOptions):Promise<unknown>{if(!path.startsWith('/')||path.startsWith('//')||path.includes('\\'))invalid('Invalid API path');if(o?.signal?.aborted)throw new ShippingError('ABORTED','Request aborted');let r:Response;try{r=await this.transport(new Request(this.base+path,{...init,redirect:'error',...(o?.signal?{signal:o.signal}:{})}));}catch{throw new ShippingError(o?.signal?.aborted?'ABORTED':'NETWORK_ERROR','Carrier request failed');}if(!r.ok)throw new ShippingError(r.status===401?'UNAUTHORIZED':r.status===403?'FORBIDDEN':r.status===404?'NOT_FOUND':r.status===429?'RATE_LIMITED':'PROVIDER_ERROR','Carrier HTTP error',{httpStatus:r.status,...(r.headers.get('retry-after')?{retryAfter:r.headers.get('retry-after')!}:{})});try{return await r.json();}catch{return bad('Invalid carrier JSON');}}
+ async response(path:string,init:RequestInit,o?:CallOptions,acceptedStatuses:readonly number[]=[]):Promise<Response>{if(!path.startsWith('/')||path.startsWith('//')||path.includes('\\'))invalid('Invalid API path');if(o?.signal?.aborted)throw new ShippingError('ABORTED','Request aborted');let r:Response;try{r=await this.transport(new Request(this.base+path,{...init,redirect:'error',...(o?.signal?{signal:o.signal}:{})}));}catch{throw new ShippingError(o?.signal?.aborted?'ABORTED':'NETWORK_ERROR','Carrier request failed');}if(!r.ok&&!acceptedStatuses.includes(r.status))throw new ShippingError(r.status===401?'UNAUTHORIZED':r.status===403?'FORBIDDEN':r.status===404?'NOT_FOUND':r.status===429?'RATE_LIMITED':'PROVIDER_ERROR','Carrier HTTP error',{httpStatus:r.status,...(r.headers.get('retry-after')?{retryAfter:r.headers.get('retry-after')!}:{})});return r;}
+ async send(path:string,init:RequestInit,o?:CallOptions):Promise<unknown>{
+  const response = await this.response(path, init, o);
+  try{return await response.json();}catch{return bad('Invalid carrier JSON');}
+ }
 }
 /** Cache per client instance; concurrent callers share token acquisition. No automatic replay of mutations. */
 export class OAuthToken {
@@ -33,7 +65,7 @@ export async function oauthWrite(token:OAuthToken,send:(value:string)=>Promise<u
  try{return await send(value);}catch(e){if(e instanceof ShippingError&&e.code==='UNAUTHORIZED')token.clear(value);throw e;}
 }
 export function writeFailure(e:unknown,providerId:string):never {
- if(e instanceof ShippingError&&(['NETWORK_ERROR','TIMEOUT','ABORTED','INVALID_RESPONSE'].includes(e.code)||(e.context.httpStatus===408||(e.context.httpStatus??0)>=500)))throw new ShippingError(e.code,'Shipment creation outcome may be unknown; reconcile with carrier before retrying',{...e.context,providerId,outcomeUnknown:true});
+ if(e instanceof ShippingError && !e.context.outcomeUnknown && uncertainWrite(e))throw new ShippingError(e.code,'Shipment creation outcome may be unknown; reconcile with carrier before retrying',{...e.context,providerId,outcomeUnknown:true});
  throw e;
 }
 export function normalizationFailure(e:unknown,providerId:string,resourceId?:string):never {
@@ -85,7 +117,7 @@ export function assertShipmentScope(ref:ResourceRef, expected:Omit<ResourceRef,'
 }
 /** Never replay an uncertain mutation; report the existing resource for reconciliation. */
 export function cancellationFailure(e:unknown,ref:ResourceRef):never {
- if(e instanceof ShippingError&&(['NETWORK_ERROR','TIMEOUT','ABORTED','INVALID_RESPONSE'].includes(e.code)||(e.context.httpStatus===408||(e.context.httpStatus??0)>=500)))throw new ShippingError(e.code,'Cancellation outcome may be unknown; reconcile with carrier before retrying',{...e.context,providerId:ref.providerId,resourceId:ref.id,outcomeUnknown:true});
+ if(e instanceof ShippingError && uncertainWrite(e))throw new ShippingError(e.code,'Cancellation outcome may be unknown; reconcile with carrier before retrying',{...e.context,providerId:ref.providerId,resourceId:ref.id,outcomeUnknown:true});
  throw e;
 }
 

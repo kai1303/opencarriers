@@ -1,3 +1,7 @@
+import { createOpenLogistics } from '@opencarriers/open-logistics';
+export type { OpenLogisticsConfig } from '@opencarriers/open-logistics';
+import { createGHTK } from '@opencarriers/ghtk';
+export type { GHTKConfig } from '@opencarriers/ghtk';
 import { createGHN } from '@opencarriers/ghn';
 export type { GHNConfig } from '@opencarriers/ghn';
 import {createEvri} from '@opencarriers/evri';
@@ -53,6 +57,8 @@ import { createParcelPoint } from '@opencarriers/parcelpoint';
 import type { ParcelPointConfig } from '@opencarriers/parcelpoint';
 
 export const providerConstructors = Object.freeze({
+  'open-logistics': createOpenLogistics,
+  ghtk: createGHTK,
   ghn: createGHN,
   'evri': createEvri,
   'jt-express-id': createJTExpressID,

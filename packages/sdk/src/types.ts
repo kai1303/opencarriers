@@ -1,3 +1,5 @@
+import type { createOpenLogistics, OpenLogisticsConfig } from '@opencarriers/open-logistics';
+import type { createGHTK, GHTKConfig } from '@opencarriers/ghtk';
 import type { createGHN, GHNConfig } from '@opencarriers/ghn';
 import type {createEvri, EvriConfig} from '@opencarriers/evri';
 import type {createJTExpressID, JTExpressIDConfig} from '@opencarriers/jt-express-id';
@@ -26,6 +28,8 @@ import type { createFedEx, FedExConfig } from '@opencarriers/fedex';
 import type { createUPS, UPSConfig } from '@opencarriers/ups';
 
 export type BuiltInProviderConfig =
+  | { provider: 'open-logistics'; config: OpenLogisticsConfig }
+  | { provider: 'ghtk'; config: GHTKConfig }
   | { provider: 'ghn'; config: GHNConfig }
   | { provider: 'evri'; config: EvriConfig }
   | { provider: 'jt-express-id'; config: JTExpressIDConfig }
@@ -54,6 +58,8 @@ export type BuiltInProviderConfig =
   | { provider: 'couriersplease'; config: CouriersPleaseConfig };
 
 export type SelectedProvider<I extends BuiltInProviderConfig> =
+  I extends {provider:'open-logistics'} ? ReturnType<typeof createOpenLogistics> :
+  I extends {provider:'ghtk'} ? ReturnType<typeof createGHTK> :
   I extends {provider:'ghn'} ? ReturnType<typeof createGHN> :
   I extends {provider:'evri';config:{versions:infer M}} ? ReturnType<typeof createEvri<Extract<keyof M,string>>> :
   I extends {provider:'jt-express-id'} ? ReturnType<typeof createJTExpressID> :

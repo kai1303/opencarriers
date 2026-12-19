@@ -6,6 +6,11 @@ export type ErrorCode = 'INVALID_REQUEST' | 'UNSUPPORTED_VERSION' | 'UNKNOWN_PRO
 export class ShippingError extends Error {
   constructor(readonly code: ErrorCode, message: string, readonly context: Readonly<{providerId?: string; apiVersion?: string; httpStatus?: number; retryAfter?: string; providerCode?: string; outcomeUnknown?: boolean; resourceId?: string}> = {}) { super(message); this.name = 'ShippingError'; }
 }
+export function uncertainWrite(error: ShippingError): boolean {
+  const { outcomeUnknown, httpStatus } = error.context;
+  return outcomeUnknown === true || ['NETWORK_ERROR', 'TIMEOUT', 'ABORTED', 'INVALID_RESPONSE'].includes(error.code)
+    || httpStatus === 408 || (httpStatus ?? 0) >= 500;
+}
 export interface CallOptions { signal?: AbortSignal }
 export interface ProviderIdentity { readonly id: string; readonly name: string }
 export interface ShippingProvider<C extends object = object, E extends object = object> extends ProviderIdentity { readonly capabilities: Readonly<C>; readonly extensions?: Readonly<E> }

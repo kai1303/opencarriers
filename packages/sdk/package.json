@@ -98,6 +98,14 @@
       "types": "./dist/postnl.d.ts",
       "import": "./dist/postnl.js"
     },
+    "./open-logistics": {
+      "types": "./dist/open-logistics.d.ts",
+      "import": "./dist/open-logistics.js"
+    },
+    "./ghtk": {
+      "types": "./dist/ghtk.d.ts",
+      "import": "./dist/ghtk.js"
+    },
     "./ghn": {
       "types": "./dist/ghn.d.ts",
       "import": "./dist/ghn.js"
@@ -147,6 +155,8 @@
     "@opencarriers/canada-post": "0.1.0",
     "@opencarriers/royal-mail": "0.1.0",
     "@opencarriers/postnl": "0.1.0",
+    "@opencarriers/open-logistics": "0.1.0",
+    "@opencarriers/ghtk": "0.1.0",
     "@opencarriers/ghn": "0.1.0",
     "@opencarriers/ninja-van": "0.1.0",
     "@opencarriers/colissimo": "0.1.0",

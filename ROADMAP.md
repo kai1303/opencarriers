@@ -36,6 +36,8 @@ The roadmap is directional rather than a delivery commitment. See README for cur
 - [x] Multi-carrier rate comparison, exact price ordering, custom/fastest strategy and bounded batch booking.
 - [x] Initial USPS, Canada Post, Royal Mail, PostNL, Ninja Van, Colissimo and J&T Indonesia integrations.
 - [x] GHN domestic quotes, booking, tracking, A5 print links and pre-pickup cancellation.
+- [x] GHTK district-based domestic quotes and booking, tracking, A6 PDF labels and pre-pickup cancellation.
+- [ ] Verify GHTK’s two-level booking address contract.
 - [x] Evri gateway. Native API remains pending.
 - [x] Static docs, package release planning and read-only sandbox runner.
 - [x] FedEx selected cross-border multi-piece cancellation; Aramex native scan events.

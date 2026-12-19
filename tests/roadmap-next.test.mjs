@@ -23,3 +23,22 @@ test('Colissimo checks holder and shipment identity',async()=>{const id='6A12345
 test('J&T Indonesia uses customer-provided URL and preserves unknown status',async()=>{const p=createShipmentProvider({provider:'jt-express-id',config:{credentials:{username:'x',password:'y'},companyId:'c',accountId:'test',environment:'test',trackingUrl:'https://example.test/track',transport:async r=>{assert.equal((await r.json()).eccompanyid,'c');return json({awb:'ABC',history:[{status:'Carrier event',status_code:'X'}]});}}});const t=await p.trackShipment('ABC');assert.equal(t.status,'unknown');assert.equal(t.events[0].description,'Carrier event');});
 test('Evri is an injected versioned gateway, not native HTTP',async()=>{const p=createShipmentProvider({provider:'evri',config:{accountId:'test',environment:'test',versions:{contract:{trackShipment:async id=>({trackingId:id,status:'unknown',events:[]})}},defaultVersion:'contract'}});assert.equal(p.integrationMode,'gateway');assert.equal((await p.trackShipment('ABC')).trackingId,'ABC');assert.equal(p.createShipment,undefined);});
 test('Aramex Fastway tracking uses independent credentials and preserves native scan descriptions',async()=>{const p=createShipmentProvider({provider:'aramex-au',config:{credentials:{clientId:'x',clientSecret:'y'},accountId:'test',environment:'test',baseUrl:'https://example.test',tokenBaseUrl:'https://example.test',tracking:{apiKey:'z',baseUrl:'https://track.example.test'},transport:async r=>{const u=new URL(r.url);assert.equal(u.hostname,'track.example.test');assert.equal(u.pathname,'/v7/tracktrace/detail.jsonraw');assert.equal(u.searchParams.get('CountryCode'),'1');assert.equal(u.searchParams.get('api_key'),'z');return json({LabelNumber:'ABC123',Scans:[{Status:'PPP',StatusDescription:'Picked up',Name:'Sydney'}]});}}});assert.equal((await p.trackShipment('ABC123')).events[0].description,'Picked up');});
+
+test('Ninja Van sends a valid caller key as the requested tracking number', async () => {
+  const numbers = [];
+  const p = createShipmentProvider({ provider: 'ninja-van', config: {
+    credentials: { clientId: 'test', clientSecret: 'test' }, accountId: 'a', country: 'SG',
+    tokenProvider: async () => 'mock',
+    transport: async r => {
+      const body = await r.json();
+      numbers.push(body.requested_tracking_number);
+      return json({ tracking_number: body.requested_tracking_number });
+    }
+  } });
+  const input = { ...req, deliveryDate: '2026-12-09', size: 'S', idempotencyKey: 'DEMO-12345',
+    deliveryTimeslot: { start: '09:00', end: '18:00', timezone: 'Asia/Singapore' } };
+  await p.createShipment(input);
+  await assert.rejects(p.createShipment({ ...input, requestedTrackingNumber: 'OTHER-12345' }), { code: 'INVALID_REQUEST' });
+  await assert.rejects(p.createShipment({ ...input, idempotencyKey: 'too-short!' }), { code: 'INVALID_REQUEST' });
+  assert.deepEqual(numbers, [input.idempotencyKey]);
+});
